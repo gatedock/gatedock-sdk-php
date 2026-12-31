@@ -1,0 +1,31 @@
+{
+    "name": "gatedock/sdk",
+    "description": "PHP SDK for building GateDock Docked Apps (pre-release placeholder)",
+    "type": "library",
+    "license": "Apache-2.0",
+    "homepage": "https://gatedock.org",
+    "keywords": [
+        "gatedock",
+        "sdk",
+        "api-gateway",
+        "sso",
+        "rbac"
+    ],
+    "authors": [
+        {
+            "name": "Kevin Ferrero",
+            "email": "kevin@ferrero.bz"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/gatedock/gatedock-sdk-php/issues"
+    },
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "GateDock\\": "src/"
+        }
+    }
+}
