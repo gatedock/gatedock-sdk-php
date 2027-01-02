@@ -1,6 +1,6 @@
 # Plain PHP Docked App
 
-Minimal server-rendered app that verifies `X-GateDock-Assertion` with `gatedock/sdk`.
+Minimal server-rendered app that verifies `X-GateDock-Assertion` with `gatedock/sdk`. The home page reads `Principal` accessors (`displayName()`, `username()`, `id()`, `callerType()`, `requestId()`), which map to the JWT/OIDC claims `name`, `preferred_username`, `sub`, `gd_caller_type`, and `jti`. `/api/whoami` dumps the raw claims.
 
 ## Run behind a local GateDock
 

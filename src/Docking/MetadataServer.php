@@ -14,8 +14,8 @@ use Psr\Http\Message\ServerRequestInterface;
  * Serves /.well-known/gatedock/metadata.json.
  *
  * When a verifier is supplied, discovery requests must carry a valid Gateway
- * assertion (`caller_type=gateway`). A failed health callback returns 503 so
- * the Gateway marks the app down.
+ * assertion (`gd_caller_type=gateway` and `gd_purpose=discovery`). A failed
+ * health callback returns 503 so the Gateway marks the app down.
  */
 final class MetadataServer
 {

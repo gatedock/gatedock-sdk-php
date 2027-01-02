@@ -39,21 +39,27 @@ final class Principal
     }
 
     /**
+     * Map JWT/OIDC assertion claims onto the Principal accessors.
+     *
+     * `id()` reads `sub` (omitted for anonymous and discovery callers).
+     * `username()` reads `preferred_username`. `requestId()` reads `jti`.
+     * `email()` is empty when the `email` claim is omitted.
+     *
      * @param array<string, mixed> $claims
      */
     public static function fromClaims(array $claims): self
     {
         return new self(
-            self::stringClaim($claims, 'uid'),
-            self::stringClaim($claims, 'principal_type'),
-            self::stringClaim($claims, 'username'),
+            self::stringClaim($claims, 'sub'),
+            self::stringClaim($claims, 'gd_principal_type'),
+            self::stringClaim($claims, 'preferred_username'),
             self::stringClaim($claims, 'name'),
             self::stringClaim($claims, 'email'),
             self::stringList($claims['groups'] ?? []),
             self::stringList($claims['roles'] ?? []),
-            self::stringClaim($claims, 'caller_type'),
-            (bool) ($claims['authenticated'] ?? false),
-            self::stringClaim($claims, 'request_id'),
+            self::stringClaim($claims, 'gd_caller_type'),
+            (bool) ($claims['gd_authenticated'] ?? false),
+            self::stringClaim($claims, 'jti'),
             $claims,
         );
     }

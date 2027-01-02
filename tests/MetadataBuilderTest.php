@@ -65,6 +65,15 @@ final class MetadataBuilderTest extends TestCase
         $this->assertSame(200, $ok->getStatusCode());
         $body = json_decode((string) $ok->getBody(), true);
         $this->assertSame('PHP Demo', $body['name']);
+
+        $missingPurpose = $server->handle(
+            (new ServerRequest('GET', new Uri('http', '', '', 'php-demo', 8088, '/.well-known/gatedock/metadata.json')))
+                ->withHeader(
+                    'X-GateDock-Assertion',
+                    $keys->sign(JwtFactory::discoveryClaims(['gd_purpose' => ''])),
+                ),
+        );
+        $this->assertSame(401, $missingPurpose->getStatusCode());
     }
 
     public function testHealthCallbackCanReturn503(): void

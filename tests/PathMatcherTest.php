@@ -27,9 +27,9 @@ final class PathMatcherTest extends TestCase
     public function testPrincipalCanUsesLoadedGrants(): void
     {
         $principal = Principal::fromClaims([
-            'uid' => 'usr_alice',
-            'username' => 'alice',
-            'caller_type' => 'user',
+            'sub' => 'usr_alice',
+            'preferred_username' => 'alice',
+            'gd_caller_type' => 'user',
         ]);
         $this->expectException(GrantsUnavailableException::class);
         $principal->can('/Accounting/800101');
@@ -38,9 +38,9 @@ final class PathMatcherTest extends TestCase
     public function testPrincipalCanAfterGrantsLoaded(): void
     {
         $principal = Principal::fromClaims([
-            'uid' => 'usr_alice',
-            'username' => 'alice',
-            'caller_type' => 'user',
+            'sub' => 'usr_alice',
+            'preferred_username' => 'alice',
+            'gd_caller_type' => 'user',
         ])->withGrants(['/Accounting/*']);
         $this->assertTrue($principal->can('/Accounting/800101'));
         $this->assertFalse($principal->can('/Networking/1'));
