@@ -62,8 +62,11 @@ if (!$embedded) {
 echo '<h1>PHP SDK Demo</h1>';
 echo '<p>Signed in as <strong>' . htmlspecialchars($principal?->displayName() ?? '', ENT_QUOTES) . '</strong>';
 echo ' (' . htmlspecialchars($principal?->username() ?? '', ENT_QUOTES) . ')</p>';
-echo '<p>Caller type: ' . htmlspecialchars($principal?->callerType() ?? '', ENT_QUOTES) . '</p>';
-echo '<p><a href="api/whoami">whoami JSON</a></p>';
+$principalId = $principal?->id() ?? '';
+echo '<p>Principal id (`sub`): ' . htmlspecialchars($principalId !== '' ? $principalId : '(omitted)', ENT_QUOTES) . '</p>';
+echo '<p>Caller type (`gd_caller_type`): ' . htmlspecialchars($principal?->callerType() ?? '', ENT_QUOTES) . '</p>';
+echo '<p>Request id (`jti`): ' . htmlspecialchars($principal?->requestId() ?? '', ENT_QUOTES) . '</p>';
+echo '<p><a href="api/whoami">whoami JSON</a> (raw assertion claims)</p>';
 if (!$embedded) {
     echo '</body></html>';
 }

@@ -39,7 +39,7 @@ try {
 }
 ```
 
-Serve docking metadata (the Gateway signs this fetch with `caller_type=gateway`):
+Serve docking metadata (the Gateway signs this fetch with `gd_caller_type=gateway` and `gd_purpose=discovery`):
 
 ```php
 $metadata = \GateDock\Docking\MetadataBuilder::create('PHP Demo')
@@ -135,7 +135,26 @@ When GateDock runs in Compose, set `GATEDOCK_ISSUERS` to the public issuer (`htt
 2. Fetch JWKS, cache it (PSR-16 or in memory), select the key by `kid`, refetch once on an unknown `kid`.
 3. Verify the Ed25519 signature with libsodium.
 4. Check `iss`, `aud`, `exp`, `nbf`, and `iat` with a few seconds of leeway.
-5. User routes require a non-gateway `caller_type`. Discovery requires `caller_type=gateway`.
+5. User routes require a non-gateway `gd_caller_type`. Discovery requires `gd_caller_type=gateway` and `gd_purpose=discovery`.
+
+## Assertion claims
+
+`X-GateDock-Assertion` uses JWT/OIDC claim names where a standard claim fits. GateDock-specific claims use the `gd_` prefix. This is a pre-1.0 wire-format change from [gatedock/gatedock#166](https://github.com/gatedock/gatedock/issues/166): former names are not accepted.
+
+| Claim | `Principal` accessor | Notes |
+|---|---|---|
+| `sub` | `id()` | Principal ID. Omitted for anonymous callers and discovery; `id()` is then `''`. |
+| `preferred_username` | `username()` | OIDC username. Anonymous: `anonymous`. |
+| `email` | `email()` | Omitted when empty; `email()` is then `''`. |
+| `name` | `displayName()` | Unchanged. |
+| `gd_caller_type` | `callerType()` | `user`, `pat`, `obo`, `service`, `anonymous`, or `gateway`. |
+| `gd_principal_type` | `type()` | IAM principal kind. Omitted on discovery. |
+| `gd_authenticated` | `authenticated()` | `true` for a signed-in caller. |
+| `jti` | `requestId()` | Assertion id and Gateway request id. There is no `request_id` claim. |
+| `gd_purpose` | `claim('gd_purpose')` | Present on discovery assertions (`discovery`). |
+| `iss`, `aud`, `exp`, `iat` | `claim(...)` | Unchanged. |
+
+Breaking change: `Principal::fromClaims()` now reads `sub`, `preferred_username`, `gd_principal_type`, `gd_caller_type`, `gd_authenticated`, and `jti`. Accessor method names are unchanged.
 
 ## Example
 

@@ -31,9 +31,61 @@ final class AssertionVerifierTest extends TestCase
         $this->assertSame('alice', $principal->username());
         $this->assertSame('Alice', $principal->displayName());
         $this->assertSame('user', $principal->callerType());
+        $this->assertSame('user', $principal->type());
         $this->assertSame('alice@example.test', $principal->email());
         $this->assertTrue($principal->authenticated());
-        $this->assertSame('req-1', $principal->claims()['request_id']);
+        $this->assertSame('req-1', $principal->requestId());
+        $this->assertSame('req-1', $principal->claims()['jti']);
+        $this->assertArrayNotHasKey('uid', $principal->claims());
+        $this->assertArrayNotHasKey('username', $principal->claims());
+        $this->assertArrayNotHasKey('request_id', $principal->claims());
+        $this->assertArrayNotHasKey('caller_type', $principal->claims());
+    }
+
+    public function testAnonymousAssertionOmitsSubAndEmail(): void
+    {
+        $this->http->enqueueJson(JwtFactory::jwks([$this->keys]));
+        $principal = $this->verifier()->verify($this->keys->sign(JwtFactory::anonymousClaims()));
+        $this->assertSame('', $principal->id());
+        $this->assertSame('anonymous', $principal->username());
+        $this->assertSame('Anonymous', $principal->displayName());
+        $this->assertSame('', $principal->email());
+        $this->assertSame('anonymous', $principal->callerType());
+        $this->assertSame('anonymous', $principal->type());
+        $this->assertFalse($principal->authenticated());
+        $this->assertSame('anon-1', $principal->requestId());
+        $this->assertArrayNotHasKey('sub', $principal->claims());
+        $this->assertArrayNotHasKey('email', $principal->claims());
+    }
+
+    public function testMissingEmailClaimMapsToEmptyString(): void
+    {
+        $this->http->enqueueJson(JwtFactory::jwks([$this->keys]));
+        $claims = JwtFactory::userClaims();
+        unset($claims['email']);
+        $principal = $this->verifier()->verify($this->keys->sign($claims));
+        $this->assertSame('usr_alice', $principal->id());
+        $this->assertSame('', $principal->email());
+    }
+
+    public function testLegacyClaimNamesAreNotAccepted(): void
+    {
+        $this->http->enqueueJson(JwtFactory::jwks([$this->keys]));
+        $this->expectException(AssertionException::class);
+        $this->expectExceptionMessage('user assertion required');
+        $this->verifier()->verify($this->keys->sign([
+            'iss' => 'http://localhost:8080',
+            'aud' => ['php-demo', 'http://php-demo:8088'],
+            'iat' => time(),
+            'exp' => time() + 60,
+            'jti' => 'req-legacy',
+            'uid' => 'usr_alice',
+            'username' => 'alice',
+            'caller_type' => 'user',
+            'principal_type' => 'user',
+            'authenticated' => true,
+            'request_id' => 'req-legacy',
+        ]));
     }
 
     public function testExpiredAssertionRejected(): void
@@ -113,11 +165,24 @@ final class AssertionVerifierTest extends TestCase
             $this->keys->sign(JwtFactory::discoveryClaims()),
             AssertionVerifier::MODE_DISCOVERY,
         );
-        $this->assertSame('gateway', $claims['caller_type']);
+        $this->assertSame('gateway', $claims['gd_caller_type']);
+        $this->assertSame('discovery', $claims['gd_purpose']);
+        $this->assertArrayNotHasKey('sub', $claims);
 
         $this->expectException(AssertionException::class);
         $verifier->verify(
             $this->keys->sign(JwtFactory::userClaims()),
+            AssertionVerifier::MODE_DISCOVERY,
+        );
+    }
+
+    public function testDiscoveryRequiresPurpose(): void
+    {
+        $this->http->enqueueJson(JwtFactory::jwks([$this->keys]));
+        $this->expectException(AssertionException::class);
+        $this->expectExceptionMessage('discovery requires gd_purpose=discovery');
+        $this->verifier()->verify(
+            $this->keys->sign(JwtFactory::discoveryClaims(['gd_purpose' => ''])),
             AssertionVerifier::MODE_DISCOVERY,
         );
     }

@@ -172,14 +172,14 @@ final class AssertionVerifier
      */
     private function assertCaller(array $claims, string $mode): void
     {
-        $caller = isset($claims['caller_type']) && is_string($claims['caller_type']) ? $claims['caller_type'] : '';
+        $caller = isset($claims['gd_caller_type']) && is_string($claims['gd_caller_type']) ? $claims['gd_caller_type'] : '';
         if ($mode === self::MODE_DISCOVERY) {
             if ($caller !== 'gateway') {
                 throw new AssertionException('discovery requires gateway assertion');
             }
-            $purpose = isset($claims['purpose']) && is_string($claims['purpose']) ? $claims['purpose'] : '';
-            if ($purpose !== '' && $purpose !== 'discovery') {
-                throw new AssertionException('discovery requires purpose=discovery');
+            $purpose = isset($claims['gd_purpose']) && is_string($claims['gd_purpose']) ? $claims['gd_purpose'] : '';
+            if ($purpose !== 'discovery') {
+                throw new AssertionException('discovery requires gd_purpose=discovery');
             }
 
             return;

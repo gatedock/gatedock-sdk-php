@@ -87,14 +87,37 @@ final class JwtFactory
             'iat' => $now,
             'exp' => $now + 60,
             'jti' => 'req-1',
-            'uid' => 'usr_alice',
-            'username' => 'alice',
+            'sub' => 'usr_alice',
+            'preferred_username' => 'alice',
             'email' => 'alice@example.test',
             'name' => 'Alice',
-            'caller_type' => 'user',
-            'principal_type' => 'user',
-            'authenticated' => true,
-            'request_id' => 'req-1',
+            'gd_caller_type' => 'user',
+            'gd_principal_type' => 'user',
+            'gd_authenticated' => true,
+        ], $overrides);
+    }
+
+    /**
+     * Anonymous user-route assertion: `sub` and empty `email` are omitted.
+     *
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
+    public static function anonymousClaims(array $overrides = []): array
+    {
+        $now = time();
+
+        return array_merge([
+            'iss' => 'http://localhost:8080',
+            'aud' => ['php-demo', 'http://php-demo:8088'],
+            'iat' => $now,
+            'exp' => $now + 60,
+            'jti' => 'anon-1',
+            'preferred_username' => 'anonymous',
+            'name' => 'Anonymous',
+            'gd_caller_type' => 'anonymous',
+            'gd_principal_type' => 'anonymous',
+            'gd_authenticated' => false,
         ], $overrides);
     }
 
@@ -115,8 +138,9 @@ final class JwtFactory
             'iat' => $now,
             'exp' => $now + 60,
             'jti' => 'disc-1',
-            'caller_type' => 'gateway',
-            'purpose' => 'discovery',
+            'gd_caller_type' => 'gateway',
+            'gd_purpose' => 'discovery',
+            'gd_authenticated' => false,
         ], $overrides);
     }
 }
