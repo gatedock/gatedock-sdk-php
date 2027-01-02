@@ -1,0 +1,19 @@
+{
+    "name": "gatedock/sdk-example-plain-php",
+    "description": "Minimal plain-PHP Docked App using gatedock/sdk",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=8.1",
+        "gatedock/sdk": "@dev"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../..",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+}

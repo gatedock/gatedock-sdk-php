@@ -1,6 +1,6 @@
 {
     "name": "gatedock/sdk",
-    "description": "PHP SDK for building GateDock Docked Apps (pre-release placeholder)",
+    "description": "PHP SDK for building GateDock Docked Apps",
     "type": "library",
     "license": "Apache-2.0",
     "homepage": "https://gatedock.org",
@@ -18,14 +18,42 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/gatedock/gatedock-sdk-php/issues"
+        "issues": "https://github.com/gatedock/gatedock-sdk-php/issues",
+        "source": "https://github.com/gatedock/gatedock-sdk-php"
     },
     "require": {
-        "php": ">=8.1"
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-sodium": "*",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0",
+        "psr/http-server-middleware": "^1.0",
+        "psr/simple-cache": "^2.0 || ^3.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5"
     },
     "autoload": {
         "psr-4": {
             "GateDock\\": "src/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "GateDock\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --memory-limit=512M",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix"
     }
 }

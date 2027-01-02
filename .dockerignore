@@ -1,0 +1,7 @@
+.git
+.github
+vendor
+.phpunit.cache
+.php-cs-fixer.cache
+.phpstan.cache
+examples/plain-php/vendor

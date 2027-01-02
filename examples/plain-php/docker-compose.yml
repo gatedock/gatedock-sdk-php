@@ -1,0 +1,62 @@
+services:
+  gatedock:
+    image: ghcr.io/gatedock/gatedock:edge
+    ports:
+      - "8080:8080"
+    volumes:
+      - gd-data:/data
+    environment:
+      GATEDOCK_LISTEN: ":8080"
+      GATEDOCK_DB: /data/gatedock.db
+      GATEDOCK_PUBLIC_URL: http://localhost:8080
+      GATEDOCK_DEV: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  php-demo:
+    build:
+      context: ../..
+      dockerfile: examples/plain-php/Dockerfile
+    environment:
+      GATEDOCK_URL: http://gatedock:8080
+      GATEDOCK_ISSUERS: http://localhost:8080
+      GATEDOCK_JWKS_URL: http://gatedock:8080/.well-known/jwks.json
+      GATEDOCK_APP_ID: php-demo
+      GATEDOCK_AUDIENCES: http://php-demo:8088
+    expose:
+      - "8088"
+
+  bootstrap:
+    image: curlimages/curl:8.10.1
+    depends_on:
+      gatedock:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        echo "Waiting for GateDock health…"
+        until curl -sf --connect-timeout 2 --max-time 5 http://gatedock:8080/healthz >/dev/null; do sleep 1; done
+        echo "Waiting for php-demo metadata (401 without assertion is expected)…"
+        until code=$$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 2 --max-time 5 http://php-demo:8088/.well-known/gatedock/metadata.json); [ "$$code" = "401" ] || [ "$$code" = "200" ]; do sleep 1; done
+        echo "Registering php-demo…"
+        curl -sf -c /tmp/cj -H 'Content-Type: application/json' \
+          -d '{"username":"admin","password":"admin"}' \
+          http://gatedock:8080/api/auth/login >/dev/null
+        code=$$(curl -s -o /tmp/reg.out -w '%{http_code}' -b /tmp/cj -H 'Content-Type: application/json' \
+          -d '{"id":"php-demo","base_url":"http://php-demo:8088"}' \
+          http://gatedock:8080/apps/inventory/api/apps)
+        if [ "$$code" != "200" ]; then
+          curl -sf -b /tmp/cj -H 'Content-Type: application/json' -X PATCH \
+            -d '{"id":"php-demo","base_url":"http://php-demo:8088"}' \
+            http://gatedock:8080/apps/inventory/api/apps/php-demo >/dev/null
+        fi
+        curl -sf -b /tmp/cj -X POST http://gatedock:8080/apps/inventory/api/apps/php-demo/refresh >/dev/null
+        echo "Done. Open http://localhost:8080  (admin / admin) and then Identity → SDK Demo."
+
+volumes:
+  gd-data:
